@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="run-app-intellij" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" singleton="false">
+    <envs>
+      <env name="DB_LOG" value="DEBUG" />
+
+    </envs>
+    <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+    <module name="desafio-globo" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="br.com.fcoromoto.desafioglobo.DesafioGloboApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

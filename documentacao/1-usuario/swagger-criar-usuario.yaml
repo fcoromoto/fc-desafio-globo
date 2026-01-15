@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: API Usuários - Criar Usuário
+  version: 1.0.0
+  description: |
+    Documentação OpenAPI para o endpoint de criação de usuário.
+    Contém o schema de request (CriarUsuarioRequest) e de response (UsuarioResponse).
+servers:
+  - url: http://localhost:8080
+    description: Servidor local
+paths:
+  /v1/usuarios:
+    post:
+      tags:
+        - Usuários
+      summary: Cadastrar usuário
+      description: Cria um novo usuário. O e-mail deve ser único.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarUsuarioRequest'
+            example:
+              nome: "Fulano da Silva"
+              email: "fulano@email.com"
+              documento: "12345678900"
+      responses:
+        '201':
+          description: Usuário criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioResponse'
+              example:
+                id: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                nome: "Fulano da Silva"
+                email: "fulano@email.com"
+                documento: "12345678900"
+        '400':
+          description: Dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: "2026-01-13T12:00:00"
+                status: 400
+                error: "Bad Request"
+                message: "Campo 'email' é obrigatório"
+                path: "/v1/usuarios"
+        '409':
+          description: E-mail já cadastrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: "2026-01-13T12:00:00"
+                status: 409
+                error: "Conflict"
+                message: "Violação de regra de integridade de dados"
+                path: "/v1/usuarios"
+components:
+  schemas:
+    CriarUsuarioRequest:
+      type: object
+      required:
+        - nome
+        - email
+      properties:
+        nome:
+          type: string
+          maxLength: 200
+          description: Nome completo do usuário.
+          example: "Fulano da Silva"
+        email:
+          type: string
+          format: email
+          maxLength: 320
+          description: E-mail do usuário (único).
+          example: "fulano@email.com"
+        documento:
+          type: string
+          maxLength: 50
+          description: Documento do usuário (opcional).
+          example: "12345678900"
+    UsuarioResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Identificador do usuário.
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        nome:
+          type: string
+          description: Nome do usuário.
+          example: "Fulano da Silva"
+        email:
+          type: string
+          format: email
+          description: E-mail do usuário.
+          example: "fulano@email.com"
+        documento:
+          type: string
+          description: Documento do usuário (se informado).
+          example: "12345678900"
+    ApiErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Data/hora do erro
+        status:
+          type: integer
+          description: Código HTTP
+        error:
+          type: string
+          description: Texto curto do erro
+        message:
+          type: string
+          description: Mensagem detalhada
+        path:
+          type: string
+          description: Endpoint requisitado
+

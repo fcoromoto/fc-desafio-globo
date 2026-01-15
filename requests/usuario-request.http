@@ -1,0 +1,25 @@
+### Criar usuario
+POST http://localhost:8080/v1/usuarios
+Content-Type: application/json
+
+{
+    "nome": "Fulano da Silva",
+    "email": "fulano@email.com",
+    "documento": "12345678900"
+  }
+
+>>! response/usuario/usuario-criado.json
+###
+
+
+# ### Obter usuario por id
+GET http://localhost:8080/v1/usuarios/dd8c4e95-0f9e-4a76-97a0-539f36cf29b6
+
+>>! response/usuario/usuario-get-by-id.json
+###
+
+
+# ### Deletar usuario por id
+DELETE http://localhost:8080/v1/usuarios/bf38b64e-d5d3-4afd-95ca-66f8dc5d71d1
+
+###

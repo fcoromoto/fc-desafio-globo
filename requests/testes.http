@@ -1,0 +1,7 @@
+### Hello Endpoint
+GET http://localhost:8080/hello
+
+### RabbitMQ Publish Endpoint
+POST http://localhost:8080/rabbit/publish?type=test&payload=ola
+
+###

@@ -1,0 +1,148 @@
+openapi: 3.0.3
+info:
+  title: API Assinaturas - Criar Assinatura
+  version: 1.0.0
+  description: |
+    Documentação OpenAPI para o endpoint de criação de assinaturas.
+    Endpoint: POST /v1/usuarios/{usuarioId}/assinaturas
+servers:
+  - url: http://localhost:8080
+    description: Servidor local
+paths:
+  /v1/usuarios/{usuarioId}/assinaturas:
+    post:
+      tags:
+        - Assinaturas
+      summary: Criar assinatura
+      description: Cria uma assinatura ATIVA para um usuário. Um usuário só pode ter uma assinatura ATIVA.
+      parameters:
+        - name: usuarioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Identificador do usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriarAssinaturaRequest'
+            example:
+              plano: "PREMIUM"
+      responses:
+        '201':
+          description: Assinatura criada com sucesso
+          headers:
+            Location:
+              description: URI da assinatura criada
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssinaturaResponse'
+              example:
+                id: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                usuarioId: "d2719b6b-0ad4-4f62-9f6f-6bdfd6b2dd1e"
+                plano: "PREMIUM"
+                dataInicio: "2026-01-12"
+                dataExpiracao: "2026-02-12"
+                status: "ATIVA"
+        '400':
+          description: Plano inválido / dados inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: "2026-01-13T12:00:00"
+                status: 400
+                error: "Bad Request"
+                message: "Plano inválido"
+                path: "/v1/usuarios/{usuarioId}/assinaturas"
+        '404':
+          description: Usuário não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: "2026-01-13T12:00:00"
+                status: 404
+                error: "Not Found"
+                message: "Usuário não encontrado"
+                path: "/v1/usuarios/{usuarioId}/assinaturas"
+        '409':
+          description: Usuário já possui assinatura ativa
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiErrorResponse'
+              example:
+                timestamp: "2026-01-13T12:00:00"
+                status: 409
+                error: "Conflict"
+                message: "Usuário já possui assinatura ativa"
+                path: "/v1/usuarios/{usuarioId}/assinaturas"
+components:
+  schemas:
+    CriarAssinaturaRequest:
+      type: object
+      required:
+        - plano
+      properties:
+        plano:
+          type: string
+          description: Plano desejado para a assinatura
+          example: "PREMIUM"
+          enum: [BASICO, PREMIUM, FAMILIA]
+    AssinaturaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Identificador da assinatura
+          example: "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+        usuarioId:
+          type: string
+          format: uuid
+          description: Identificador do usuário associado
+          example: "d2719b6b-0ad4-4f62-9f6f-6bdfd6b2dd1e"
+        plano:
+          type: string
+          description: Plano da assinatura
+          example: "PREMIUM"
+          enum: [BASICO, PREMIUM, FAMILIA]
+        dataInicio:
+          type: string
+          format: date
+          description: Data de início da assinatura
+          example: "2026-01-12"
+        dataExpiracao:
+          type: string
+          format: date
+          description: Data de expiração da assinatura
+          example: "2026-02-12"
+        status:
+          type: string
+          description: Status atual da assinatura
+          example: "ATIVA"
+          enum: [ATIVA, SUSPENSA, CANCELADA]
+    ApiErrorResponse:
+      type: object
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        error:
+          type: string
+        message:
+          type: string
+        path:
+          type: string
+

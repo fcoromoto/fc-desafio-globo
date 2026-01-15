@@ -1,0 +1,15 @@
+### # Obter assinatura ativa do usuario
+GET http://localhost:8080/v1/usuarios/dd8c4e95-0f9e-4a76-97a0-539f36cf29b6/assinaturas/ativa
+
+>>! response/usuario/assinatura-ativa.json
+
+### # Criar assinatura para usuario
+POST http://localhost:8080/v1/usuarios/aa869fbe-61bc-4e41-85f5-1173d885c7d7/assinaturas
+Content-Type: application/json
+
+{
+    "plano": "PREMIUM"
+  }
+
+>>! response/usuario/assinatura-ativa.json
+###

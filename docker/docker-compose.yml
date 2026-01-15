@@ -1,0 +1,103 @@
+services:
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: desafio-globo-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: desafio
+      RABBITMQ_DEFAULT_PASS: desafio123
+      RABBITMQ_DEFAULT_VHOST: /
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # Management UI
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD-SHELL", "rabbitmq-diagnostics -q ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: desafio-globo-redis
+    ports:
+      - "6379:6379"   # opcional, útil para debug
+    command: [ "redis-server", "--appendonly", "yes" ]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli ping | grep -q PONG" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  db:
+    image: postgres:14-alpine
+    container_name: desafio-globo-db
+    environment:
+      POSTGRES_DB: desafio_globo
+      POSTGRES_USER: desafio
+      POSTGRES_PASSWORD: desafio123
+    ports:
+      - "5432:5432"   # Eu manteria exposto para facilitar testes locais; se quiser "mais seguro", remova.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U desafio -d desafio_globo || exit 1" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        JAVA_VERSION: "21"
+        MAVEN_VERSION: "3.9.12"
+        SKIP_TESTS: "true"
+    container_name: desafio-globo-api
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_OPTS: "-XX:MaxRAMPercentage=75 -XX:+UseG1GC -Djava.security.egd=file:/dev/./urandom"
+      #DB
+      DB_URL: jdbc:postgresql://db:5432/desafio_globo
+      DB_USERNAME: desafio
+      DB_PASSWORD: desafio123
+      DB_SCHEMA: desafio_globo
+      DB_SCHEMA_MIGRATION: desafio_globo_migration
+      #JPA
+      SHOW_SQL: true
+      FORMAT_SQL: true
+      #REDIS
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+      #LOGGING
+      LOG_LEVEL: INFO
+      DB_LOG: DEBUG
+      WEB_LEVEL: INFO
+      #RABBITMQ
+      RABBITMQ_HOST: "rabbitmq"
+      RABBITMQ_PORT: "5672"
+      RABBITMQ_USER: "desafio"
+      RABBITMQ_PASSWORD: "desafio123"
+      RABBITMQ_VHOST: "/"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitmqdata:
